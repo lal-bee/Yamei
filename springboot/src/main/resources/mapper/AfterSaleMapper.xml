@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.AfterSaleMapper">
+
+    <sql id="Base_Column_List">
+        id, order_id, order_no, user_id, type, reason, images, status, admin_remark, create_time, update_time
+    </sql>
+
+    <select id="selectAll" resultType="com.example.entity.AfterSale">
+        select a.*, u.name as user_name
+        from after_sale a
+        left join user u on a.user_id = u.id
+        <where>
+            <if test="id != null">and a.id = #{id}</if>
+            <if test="orderId != null">and a.order_id = #{orderId}</if>
+            <if test="orderNo != null and orderNo != ''">and a.order_no like concat('%', #{orderNo}, '%')</if>
+            <if test="userId != null">and a.user_id = #{userId}</if>
+            <if test="type != null and type != ''">and a.type = #{type}</if>
+            <if test="status != null and status != ''">and a.status = #{status}</if>
+        </where>
+        order by a.id desc
+    </select>
+
+    <select id="selectById" resultType="com.example.entity.AfterSale">
+        select a.*, u.name as user_name
+        from after_sale a
+        left join user u on a.user_id = u.id
+        where a.id = #{id}
+    </select>
+
+    <select id="selectByUserId" resultType="com.example.entity.AfterSale">
+        select a.*, u.name as user_name
+        from after_sale a
+        left join user u on a.user_id = u.id
+        where a.user_id = #{userId}
+        <if test="status != null and status != ''">and a.status = #{status}</if>
+        order by a.id desc
+    </select>
+
+    <select id="selectTypeStatistics" resultType="java.util.Map">
+        select type, count(*) as count
+        from after_sale
+        group by type
+    </select>
+
+    <insert id="insert" parameterType="com.example.entity.AfterSale" useGeneratedKeys="true" keyProperty="id">
+        insert into after_sale
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="orderId != null">order_id,</if>
+            <if test="orderNo != null">order_no,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="type != null">type,</if>
+            <if test="reason != null">reason,</if>
+            <if test="images != null">images,</if>
+            <if test="status != null">status,</if>
+            <if test="adminRemark != null">admin_remark,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="orderId != null">#{orderId},</if>
+            <if test="orderNo != null">#{orderNo},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="type != null">#{type},</if>
+            <if test="reason != null">#{reason},</if>
+            <if test="images != null">#{images},</if>
+            <if test="status != null">#{status},</if>
+            <if test="adminRemark != null">#{adminRemark},</if>
+        </trim>
+    </insert>
+
+    <update id="updateById" parameterType="com.example.entity.AfterSale">
+        update after_sale
+        <set>
+            <if test="type != null">type = #{type},</if>
+            <if test="reason != null">reason = #{reason},</if>
+            <if test="images != null">images = #{images},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="adminRemark != null">admin_remark = #{adminRemark},</if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        delete from after_sale where id = #{id}
+    </delete>
+
+</mapper>

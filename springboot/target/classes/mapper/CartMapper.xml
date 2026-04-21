@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.CartMapper">
+
+    <resultMap id="CartResultMap" type="com.example.entity.Cart">
+        <id property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="productId" column="product_id"/>
+        <result property="quantity" column="quantity"/>
+        <result property="specification" column="specification"/>
+        <result property="createTime" column="create_time"/>
+        <association property="product" javaType="com.example.entity.Product">
+            <id property="id" column="p_id"/>
+            <result property="name" column="p_name"/>
+            <result property="price" column="p_price"/>
+            <result property="originalPrice" column="p_original_price"/>
+            <result property="coverImage" column="p_cover_image"/>
+            <result property="stock" column="p_stock"/>
+            <result property="status" column="p_status"/>
+        </association>
+    </resultMap>
+
+    <select id="selectByUserId" resultMap="CartResultMap">
+        select c.*, 
+               p.id as p_id, p.name as p_name, p.price as p_price, 
+               p.original_price as p_original_price, p.cover_image as p_cover_image, 
+               p.stock as p_stock, p.status as p_status
+        from cart c
+        left join product p on c.product_id = p.id
+        where c.user_id = #{userId}
+        order by c.id desc
+    </select>
+
+    <select id="selectById" resultMap="CartResultMap">
+        select c.*, 
+               p.id as p_id, p.name as p_name, p.price as p_price, 
+               p.original_price as p_original_price, p.cover_image as p_cover_image, 
+               p.stock as p_stock, p.status as p_status
+        from cart c
+        left join product p on c.product_id = p.id
+        where c.id = #{id}
+    </select>
+
+    <insert id="insert" parameterType="com.example.entity.Cart" useGeneratedKeys="true" keyProperty="id">
+        insert into cart (user_id, product_id, quantity, specification)
+        values (#{userId}, #{productId}, #{quantity}, #{specification})
+    </insert>
+
+    <update id="updateById" parameterType="com.example.entity.Cart">
+        update cart
+        <set>
+            <if test="quantity != null">quantity = #{quantity},</if>
+            <if test="specification != null">specification = #{specification},</if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        delete from cart where id = #{id}
+    </delete>
+
+    <select id="selectByIds" resultMap="CartResultMap">
+        select c.*, 
+               p.id as p_id, p.name as p_name, p.price as p_price, 
+               p.original_price as p_original_price, p.cover_image as p_cover_image, 
+               p.stock as p_stock, p.status as p_status
+        from cart c
+        left join product p on c.product_id = p.id
+        where c.id in
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        order by c.id desc
+    </select>
+
+</mapper>

@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.PromotionMapper">
+
+    <sql id="Base_Column_List">
+        id, name, description, cover_image, discount_type, discount_value, start_time, end_time, status, create_time
+    </sql>
+
+    <select id="selectAll" resultType="com.example.entity.Promotion">
+        select <include refid="Base_Column_List"/>
+        from promotion
+        <where>
+            <if test="id != null">and id = #{id}</if>
+            <if test="name != null and name != ''">and name like concat('%', #{name}, '%')</if>
+            <if test="status != null">and status = #{status}</if>
+        </where>
+        order by id desc
+    </select>
+
+    <select id="selectById" resultType="com.example.entity.Promotion">
+        select <include refid="Base_Column_List"/>
+        from promotion where id = #{id}
+    </select>
+
+    <insert id="insert" parameterType="com.example.entity.Promotion" useGeneratedKeys="true" keyProperty="id">
+        insert into promotion
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="name != null">name,</if>
+            <if test="description != null">description,</if>
+            <if test="coverImage != null">cover_image,</if>
+            <if test="discountType != null">discount_type,</if>
+            <if test="discountValue != null">discount_value,</if>
+            <if test="startTime != null">start_time,</if>
+            <if test="endTime != null">end_time,</if>
+            <if test="status != null">status,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="name != null">#{name},</if>
+            <if test="description != null">#{description},</if>
+            <if test="coverImage != null">#{coverImage},</if>
+            <if test="discountType != null">#{discountType},</if>
+            <if test="discountValue != null">#{discountValue},</if>
+            <if test="startTime != null">#{startTime},</if>
+            <if test="endTime != null">#{endTime},</if>
+            <if test="status != null">#{status},</if>
+        </trim>
+    </insert>
+
+    <update id="updateById" parameterType="com.example.entity.Promotion">
+        update promotion
+        <set>
+            <if test="name != null">name = #{name},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="coverImage != null">cover_image = #{coverImage},</if>
+            <if test="discountType != null">discount_type = #{discountType},</if>
+            <if test="discountValue != null">discount_value = #{discountValue},</if>
+            <if test="startTime != null">start_time = #{startTime},</if>
+            <if test="endTime != null">end_time = #{endTime},</if>
+            <if test="status != null">status = #{status},</if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        delete from promotion where id = #{id}
+    </delete>
+
+</mapper>

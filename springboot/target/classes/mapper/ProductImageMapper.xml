@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.ProductImageMapper">
+
+    <insert id="insert" parameterType="com.example.entity.ProductImage" useGeneratedKeys="true" keyProperty="id">
+        insert into product_image (product_id, image_url, sort_order)
+        values (#{productId}, #{imageUrl}, #{sortOrder})
+    </insert>
+
+    <insert id="batchInsert" parameterType="java.util.List">
+        insert into product_image (product_id, image_url, sort_order) values
+        <foreach collection="list" item="item" separator=",">
+            (#{item.productId}, #{item.imageUrl}, #{item.sortOrder})
+        </foreach>
+    </insert>
+
+    <delete id="deleteById">
+        delete from product_image where id = #{id}
+    </delete>
+
+</mapper>

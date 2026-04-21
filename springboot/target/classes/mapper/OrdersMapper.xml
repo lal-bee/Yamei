@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.OrdersMapper">
+
+    <sql id="Base_Column_List">
+        id, order_no, user_id, total_amount, status, pay_status, pay_time, 
+        address, phone, receiver, remark, create_time, update_time
+    </sql>
+
+    <select id="selectAll" resultType="com.example.entity.Orders">
+        select o.*, u.name as user_name
+        from orders o
+        left join user u on o.user_id = u.id
+        <where>
+            <if test="id != null">and o.id = #{id}</if>
+            <if test="orderNo != null and orderNo != ''">and o.order_no like concat('%', #{orderNo}, '%')</if>
+            <if test="userId != null">and o.user_id = #{userId}</if>
+            <if test="status != null and status != ''">and o.status = #{status}</if>
+            <if test="payStatus != null">and o.pay_status = #{payStatus}</if>
+        </where>
+        order by o.id desc
+    </select>
+
+    <select id="selectById" resultType="com.example.entity.Orders">
+        select o.*, u.name as user_name
+        from orders o
+        left join user u on o.user_id = u.id
+        where o.id = #{id}
+    </select>
+
+    <select id="selectByUserId" resultType="com.example.entity.Orders">
+        select o.*, u.name as user_name
+        from orders o
+        left join user u on o.user_id = u.id
+        where o.user_id = #{userId}
+        <if test="status != null and status != ''">and o.status = #{status}</if>
+        order by o.id desc
+    </select>
+
+    <select id="selectSalesStatistics" resultType="java.util.Map">
+        select DATE(create_time) as date, 
+               count(*) as order_count,
+               IFNULL(sum(case when pay_status = 1 then total_amount else 0 end), 0) as sales
+        from orders
+        where create_time >= DATE_SUB(CURDATE(), INTERVAL #{days} DAY)
+        group by DATE(create_time)
+        order by date asc
+    </select>
+
+    <select id="selectOrderStatusStatistics" resultType="java.util.Map">
+        select status, count(*) as count
+        from orders
+        group by status
+    </select>
+
+    <insert id="insert" parameterType="com.example.entity.Orders" useGeneratedKeys="true" keyProperty="id">
+        insert into orders
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="orderNo != null">order_no,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="totalAmount != null">total_amount,</if>
+            <if test="status != null">status,</if>
+            <if test="payStatus != null">pay_status,</if>
+            <if test="address != null">address,</if>
+            <if test="phone != null">phone,</if>
+            <if test="receiver != null">receiver,</if>
+            <if test="remark != null">remark,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="orderNo != null">#{orderNo},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="totalAmount != null">#{totalAmount},</if>
+            <if test="status != null">#{status},</if>
+            <if test="payStatus != null">#{payStatus},</if>
+            <if test="address != null">#{address},</if>
+            <if test="phone != null">#{phone},</if>
+            <if test="receiver != null">#{receiver},</if>
+            <if test="remark != null">#{remark},</if>
+        </trim>
+    </insert>
+
+    <update id="updateById" parameterType="com.example.entity.Orders">
+        update orders
+        <set>
+            <if test="status != null">status = #{status},</if>
+            <if test="payStatus != null">pay_status = #{payStatus},</if>
+            <if test="payTime != null">pay_time = #{payTime},</if>
+            <if test="address != null">address = #{address},</if>
+            <if test="phone != null">phone = #{phone},</if>
+            <if test="receiver != null">receiver = #{receiver},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        delete from orders where id = #{id}
+    </delete>
+
+</mapper>

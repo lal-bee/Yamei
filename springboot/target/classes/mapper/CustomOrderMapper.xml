@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.CustomOrderMapper">
+
+    <sql id="Base_Column_List">
+        id, order_no, user_id, material, size, style, description, images, status, 
+        price, admin_remark, address, phone, receiver, create_time, update_time
+    </sql>
+
+    <select id="selectAll" resultType="com.example.entity.CustomOrder">
+        select co.*, u.name as user_name
+        from custom_order co
+        left join user u on co.user_id = u.id
+        <where>
+            <if test="id != null">and co.id = #{id}</if>
+            <if test="orderNo != null and orderNo != ''">and co.order_no like concat('%', #{orderNo}, '%')</if>
+            <if test="userId != null">and co.user_id = #{userId}</if>
+            <if test="status != null and status != ''">and co.status = #{status}</if>
+        </where>
+        order by co.id desc
+    </select>
+
+    <select id="selectById" resultType="com.example.entity.CustomOrder">
+        select co.*, u.name as user_name
+        from custom_order co
+        left join user u on co.user_id = u.id
+        where co.id = #{id}
+    </select>
+
+    <select id="selectByUserId" resultType="com.example.entity.CustomOrder">
+        select co.*, u.name as user_name
+        from custom_order co
+        left join user u on co.user_id = u.id
+        where co.user_id = #{userId}
+        <if test="status != null and status != ''">and co.status = #{status}</if>
+        order by co.id desc
+    </select>
+
+    <insert id="insert" parameterType="com.example.entity.CustomOrder" useGeneratedKeys="true" keyProperty="id">
+        insert into custom_order
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="orderNo != null">order_no,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="material != null">material,</if>
+            <if test="size != null">size,</if>
+            <if test="style != null">style,</if>
+            <if test="description != null">description,</if>
+            <if test="images != null">images,</if>
+            <if test="status != null">status,</if>
+            <if test="price != null">price,</if>
+            <if test="adminRemark != null">admin_remark,</if>
+            <if test="address != null">address,</if>
+            <if test="phone != null">phone,</if>
+            <if test="receiver != null">receiver,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="orderNo != null">#{orderNo},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="material != null">#{material},</if>
+            <if test="size != null">#{size},</if>
+            <if test="style != null">#{style},</if>
+            <if test="description != null">#{description},</if>
+            <if test="images != null">#{images},</if>
+            <if test="status != null">#{status},</if>
+            <if test="price != null">#{price},</if>
+            <if test="adminRemark != null">#{adminRemark},</if>
+            <if test="address != null">#{address},</if>
+            <if test="phone != null">#{phone},</if>
+            <if test="receiver != null">#{receiver},</if>
+        </trim>
+    </insert>
+
+    <update id="updateById" parameterType="com.example.entity.CustomOrder">
+        update custom_order
+        <set>
+            <if test="material != null">material = #{material},</if>
+            <if test="size != null">size = #{size},</if>
+            <if test="style != null">style = #{style},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="images != null">images = #{images},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="price != null">price = #{price},</if>
+            <if test="adminRemark != null">admin_remark = #{adminRemark},</if>
+            <if test="address != null">address = #{address},</if>
+            <if test="phone != null">phone = #{phone},</if>
+            <if test="receiver != null">receiver = #{receiver},</if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        delete from custom_order where id = #{id}
+    </delete>
+
+</mapper>

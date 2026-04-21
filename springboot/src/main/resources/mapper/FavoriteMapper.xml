@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.FavoriteMapper">
+
+    <resultMap id="FavoriteResultMap" type="com.example.entity.Favorite">
+        <id property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="productId" column="product_id"/>
+        <result property="createTime" column="create_time"/>
+        <association property="product" javaType="com.example.entity.Product">
+            <id property="id" column="p_id"/>
+            <result property="name" column="p_name"/>
+            <result property="price" column="p_price"/>
+            <result property="originalPrice" column="p_original_price"/>
+            <result property="coverImage" column="p_cover_image"/>
+            <result property="status" column="p_status"/>
+        </association>
+    </resultMap>
+
+    <select id="selectByUserId" resultMap="FavoriteResultMap">
+        select f.*, 
+               p.id as p_id, p.name as p_name, p.price as p_price, 
+               p.original_price as p_original_price, p.cover_image as p_cover_image, p.status as p_status
+        from favorite f
+        left join product p on f.product_id = p.id
+        where f.user_id = #{userId}
+        order by f.id desc
+    </select>
+
+    <insert id="insert" parameterType="com.example.entity.Favorite" useGeneratedKeys="true" keyProperty="id">
+        insert into favorite (user_id, product_id) values (#{userId}, #{productId})
+    </insert>
+
+    <delete id="deleteById">
+        delete from favorite where id = #{id}
+    </delete>
+
+</mapper>

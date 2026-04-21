@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.ChatMessageMapper">
+
+    <sql id="Base_Column_List">
+        id, user_id, admin_id, content, sender_type, is_read, create_time
+    </sql>
+
+    <select id="selectByUserId" resultType="com.example.entity.ChatMessage">
+        select cm.*, u.name as user_name, a.name as admin_name,
+               u.avatar as user_avatar, a.avatar as admin_avatar
+        from chat_message cm
+        left join user u on cm.user_id = u.id
+        left join admin a on cm.admin_id = a.id
+        where cm.user_id = #{userId}
+        order by cm.id asc
+    </select>
+
+    <select id="selectUserChatList" resultType="java.util.Map">
+        select cm.user_id, u.name as user_name, u.avatar as user_avatar,
+               (select content from chat_message where user_id = cm.user_id order by id desc limit 1) as last_message,
+               (select create_time from chat_message where user_id = cm.user_id order by id desc limit 1) as last_time,
+               (select count(*) from chat_message where user_id = cm.user_id and sender_type = 'user' and is_read = 0) as unread_count
+        from chat_message cm
+        left join user u on cm.user_id = u.id
+        group by cm.user_id, u.name, u.avatar
+        order by last_time desc
+    </select>
+
+    <select id="selectNewMessages" resultType="com.example.entity.ChatMessage">
+        select cm.*, u.name as user_name, a.name as admin_name,
+               u.avatar as user_avatar, a.avatar as admin_avatar
+        from chat_message cm
+        left join user u on cm.user_id = u.id
+        left join admin a on cm.admin_id = a.id
+        where cm.user_id = #{userId} and cm.id > #{lastId}
+        order by cm.id asc
+    </select>
+
+    <insert id="insert" parameterType="com.example.entity.ChatMessage" useGeneratedKeys="true" keyProperty="id">
+        insert into chat_message (user_id, admin_id, content, sender_type, is_read)
+        values (#{userId}, #{adminId}, #{content}, #{senderType}, #{isRead})
+    </insert>
+
+    <delete id="deleteById">
+        delete from chat_message where id = #{id}
+    </delete>
+
+</mapper>
